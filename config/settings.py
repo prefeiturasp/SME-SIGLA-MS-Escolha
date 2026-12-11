@@ -17,10 +17,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Adiciona a pasta 'apps' ao sys.path do Python
 sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-your-secret-key-here"
-)
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
@@ -103,7 +101,7 @@ else:
             "ENGINE": DB_ENGINE,
             "NAME": os.environ.get("DB_NAME", "db_sigla"),
             "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": os.environ["DB_PASSWORD"],
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
@@ -149,7 +147,16 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
+_cors_env = os.environ.get("CORS_ALLOWED_ORIGINS", "")
+CORS_ALLOWED_ORIGINS = (
+    [o.strip() for o in _cors_env.split(",") if o.strip()]
+    if _cors_env.strip()
+    else [
+        "https://qa-sigla.sme.prefeitura.sp.gov.br",
+        "https://hom-sigla.sme.prefeitura.sp.gov.br",
+    ]
+)
 CORS_ALLOW_CREDENTIALS = True
 
 # DRF settings
@@ -239,9 +246,30 @@ ELASTIC_APM = {
         "ELASTIC_APM_ENVIRONMENT", AMBIENTE_APLICACAO
     ),
     "ENABLED": os.environ.get("ELASTIC_APM_ENABLED", "0") == "1",
-    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "all"),
-    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "1")
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
     == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "senha",
+        "secret",
+        "token",
+        "api_key",
+        "apikey",
+        "authorization",
+        "cookie",
+        "set-cookie",
+        "x-api-key",
+        "cpf",
+        "email",
+        "telefone",
+        "celular",
+        "rg",
+        "endereco",
+        "cep",
+        "data_nascimento",
+    ],
     "TRANSACTION_SAMPLE_RATE": float(
         os.environ.get("ELASTIC_APM_TRANSACTION_SAMPLE_RATE", "0.3")
     ),
@@ -391,21 +419,21 @@ SMEINTEGRACAO_API_URL = os.environ.get("SMEINTEGRACAO_API_URL")
 SMEINTEGRACAO_API_TOKEN = os.environ.get("SMEINTEGRACAO_API_TOKEN")
 
 # MS URLs e API Keys
-API_KEY = os.environ.get("API_KEY", "api-key-escolhas")
+API_KEY = os.environ.get("API_KEY", "")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
 
 # External Services
 CANDIDATOS_API_URL = os.environ.get(
     "CANDIDATOS_API_URL", "http://localhost:8002"
 )
-CANDIDATOS_API_KEY = os.environ.get("CANDIDATOS_API_KEY", "api-key-candidatos")
+CANDIDATOS_API_KEY = os.environ.get("CANDIDATOS_API_KEY", "")
 CANDIDATOS_API_TIMEOUT = int(os.environ.get("CANDIDATOS_API_TIMEOUT", 30))
 
 PROCESSOS_CONVOCACAO_API_URL = os.environ.get(
     "PROCESSOS_CONVOCACAO_API_URL", "http://localhost:8000"
 )
 PROCESSOS_CONVOCACAO_API_KEY = os.environ.get(
-    "PROCESSOS_CONVOCACAO_API_KEY", "api-key-processos-convocacao"
+    "PROCESSOS_CONVOCACAO_API_KEY", ""
 )
 PROCESSOS_CONVOCACAO_API_TIMEOUT = int(
     os.environ.get("PROCESSOS_CONVOCACAO_API_TIMEOUT", 30)
@@ -414,15 +442,11 @@ PROCESSOS_CONVOCACAO_API_TIMEOUT = int(
 CONCURSOS_API_URL = os.environ.get(
     "CONCURSOS_API_URL", "http://localhost:8001"
 )
-CONCURSOS_API_KEY = os.environ.get(
-    "CONCURSOS_API_KEY", "api-key-processos-concursos"
-)
+CONCURSOS_API_KEY = os.environ.get("CONCURSOS_API_KEY", "")
 
 from datetime import timedelta
 
-JWT_SIGNING_KEY = os.environ.get(
-    "JWT_SIGNING_KEY", os.environ.get("SECRET_KEY", "fallback-só-dev")
-)
+JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY", SECRET_KEY)
 
 SIMPLE_JWT = {
     "SIGNING_KEY": JWT_SIGNING_KEY,

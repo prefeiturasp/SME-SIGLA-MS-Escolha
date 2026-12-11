@@ -34,7 +34,7 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 DB_ENGINE=django.db.backends.postgresql
 DB_NAME=convocacao_db
 DB_USER=convocacao_user
-DB_PASSWORD=convocacao_pass
+DB_PASSWORD=sua-senha-aqui
 DB_HOST=localhost
 DB_PORT=5432
 ```
