@@ -412,7 +412,7 @@ class EscolhaViewSet(viewsets.ModelViewSet):
                     {
                         "index": idx,
                         "cpf": escolha_data.get("cpf", "N/A"),
-                        "erro": str(exc),
+                        "erro": "Erro interno ao criar escolha.",
                     }
                 )
         response_data = {
